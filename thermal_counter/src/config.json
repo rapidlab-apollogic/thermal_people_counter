@@ -1,0 +1,28 @@
+{
+  "image_params": {
+    "width": 160,
+    "height": 160,
+    "scale": 4
+  },
+  "models": {
+    "plugin_lib": "../models/libmyplugins_160.so",
+    "engine_path": "../models/counter_160.engine"
+  },
+  "detector_params": {
+    "conf_thr": 0.5,
+    "det_iou_th": 0.3,
+    "human_temp": 30.0
+  },
+  "tracker_params": {
+    "max_age": 2,
+    "min_hits": 1,
+    "track_iou_th": 0.3
+  },
+  "visualization": {
+    "draw": "False"
+  },
+  "camera_device": {
+    "usb": "True",
+    "source": "/dev/video0"
+  }
+}

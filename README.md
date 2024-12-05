@@ -1,8 +1,16 @@
-<a href="https://www.ultralytics.com/" target="_blank"><img src="https://raw.githubusercontent.com/ultralytics/assets/main/logo/Ultralytics_Logotype_Original.svg" width="320" alt="Ultralytics logo"></a>
+<p float="left">
+  <a href="https://rapidlab.io/" target="_blank"><img src="https://rapidlab.io/wp-content/uploads/2023/12/logo_rapidlab.svg" width="160" alt="Rapidlab logo"></a>
+  
+  <a href="https://www.ultralytics.com/" target="_blank"><img src="https://raw.githubusercontent.com/ultralytics/assets/main/logo/Ultralytics_Logotype_Original.svg" width="130" alt="Ultralytics logo"></a>
+</p>
 
-# 🛠 Ultralytics Python Project Template
+# 🛠 Thermal People Counter
 
-This repository serves as the template for Python projects at [Ultralytics](https://www.ultralytics.com/). It encapsulates best practices, standard configurations, and essential project structures, streamlining the initiation process for new Python projects. By leveraging this template, developers at Ultralytics can ensure consistency and adherence to quality standards across all Python-based software developments.
+A project created to monitor people entering and leaving specific space. It is designed to be used with a thermal camera mounted on the top of an entrance, therefore it ensures the monitored people privacy. In this project Lepton Thermal Camera has been used (with a minor modification, model would be able to detect people on different infrared cameras as well). The detector itself is an [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) model fine-tuned on a custom dataset. If you wish to get the full access to the dataset, please, [contact us](https://rapidlab.io/contact-us/).
+People detection is followed by tracking originally implemented by Alex Bewley in his repository named [Sort](https://github.com/abewley/sort).
+Whole project has been successfully transfered and launched on with a [Jeston Nano Module](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-nano/product-development/) based edge device.
+
+As a project build on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) it is licensed under AGPL-3.0.
 
 [![Template CI](https://github.com/ultralytics/template/actions/workflows/ci.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/ci.yml) [![Ultralytics Actions](https://github.com/ultralytics/template/actions/workflows/format.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/format.yml) <a href="https://discord.com/invite/ultralytics"><img alt="Discord" src="https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue"></a> <a href="https://community.ultralytics.com/"><img alt="Ultralytics Forums" src="https://img.shields.io/discourse/users?server=https%3A%2F%2Fcommunity.ultralytics.com&logo=discourse&label=Forums&color=blue"></a> <a href="https://reddit.com/r/ultralytics"><img alt="Ultralytics Reddit" src="https://img.shields.io/reddit/subreddit-subscribers/ultralytics?style=flat&logo=reddit&logoColor=white&label=Reddit&color=blue"></a>
 
@@ -10,85 +18,98 @@ This repository serves as the template for Python projects at [Ultralytics](http
 
 The repository is meticulously organized to offer intuitive navigation and a clear understanding of the project components:
 
-- `src/` or `your_package_name/`: Contains the source code of the Python package, organized in modules and packages.
-- `tests/`: Dedicated to unit tests and integration tests, facilitating continuous testing practices.
-- `docs/`: (Optional) Houses project documentation, typically managed with tools like Sphinx.
-- `requirements.txt` or `Pipfile`: Lists all necessary Python package dependencies.
+- `thermal_counter/`: Contains the source code of the Python package, organized in modules and packages.
+- `tests/`: Dedicated to unit tests and integration tests, not performed yet.
+- `services/`: Contains a bash script enabling the project to work as a systemctl service on a Linux OS.
+- `requirements.txt`: Lists all necessary Python package dependencies.
 - `.gitignore`: Configured to exclude unnecessary files from Git tracking.
 - `LICENSE`: Specifies the open-source license under which the project is released.
 - `.github/workflows/`: Contains GitHub Actions workflows for CI/CD processes.
-- `.pre-commit-config.yaml`: (Optional) Pre-commit hooks configuration for maintaining code quality.
-- `Dockerfile`: (Optional) For containerizing the project environment.
-- `environment.yml`: (Optional, for Conda users) Manages Conda environment dependencies.
-- `setup.py`: (Optional, if using PyPI) Details for packaging and distributing the project.
-- Linting and formatting configuration files (like `.flake8`, `.pylintrc`, `pyproject.toml`).
+- `pyproject.toml` - Included as a configuration files.
 
 ```
-your-project/
+thermal-people-counter/
 │
-├── your_package_name/
+├── thermal_counter/
 │   ├── __init__.py
-│   ├── module1.py
-│   ├── module2.py
-│   └── ...
+│   ├── main.py
+│   ├── README.md
+│   └── src/
 │
 ├── tests/
-│   ├── __init__.py
-│   ├── test_module1.py
-│   └── ...
-│
-├── docs/
-│   └── ...
+│   └── README.md
+│   
+├── services/
+│   └── people_counter.service
 │
 ├── pyproject.toml
 └── README.md
 ```
+## 🔧 Prerequirements
+The project has been implemented to work on Jetson Nano which is suitable for CUDA optimized computation to perform models inference on GPU. The CUDA Toolkit installation process is not described here and need to be configured before the project installation and usage. Worth mentioning is also that OpenCV with Cuda support is not required here. 
 
-### Source Code in `src/` or `your_package_name/` Directory 📂
+Jetson Nano supports by default Python 3.6 and the software was run only with this version. 
 
-The `src/` or `your_package_name/` directory is the heart of your project, containing the Python code that constitutes your package. This structure encourages clean imports and testing practices.
 
-### Testing with the `tests/` Directory 🧪
+## ➕ Usage
 
-The `tests/` directory is crucial for maintaining the reliability and robustness of your code. It should include comprehensive tests that cover various aspects of your package.
+The *thermal_counter* subdirectory contains whole software code. In the main file, in the initialization part, the Yolo detector and Sorting models are called as well as the PeopleCounter class responsible for counting detected and tracked humans. The initailization is followed by a loop that grabbs camera frames and performs inference and counter state updates.
 
-### Documentation in `docs/` Directory 📚
+All **models** are included in the *./thermal_counter/models* directory. If you wish to replace any model, you should update its name also in the **config.json** located in *./thermal_counter* directory.
+Additionally, in the same configuration file, image shape, detector and tracker parameters can be tuned. By default, on grabbed frames, detected people are not marked by any bounding boxes but this can be set by changing the *visualiation/draw* value. Last parameter in the configuration file corresponds to camera device. If only one USB camera is connected, then on Linux OS is should appear as */dev/video0* as it set in the file. 
 
-For projects requiring extensive documentation, the `docs/` directory serves as the go-to place. It's typically set up with Sphinx for generating high-quality documentation.
+Additionally, there has been set up local Redis where most important settings and counter states are stored. There are three main keys: counter, settings and general. The first one stores:
+- entered: Number of people who entered the space.
+- left: Number of people who left the space.
 
-## ➕ Starting a New Project
+The second one stores settings referring to the counter:
+- oneLine: If set to 1, there is a one horizontal line crossing which increments ether entered of left number. If set to 0, two lines are positioned on the image view and crossing both lines is required to update the state.
+- linePosition: Position of the horizontal lines (in percentage unit of an image height).
+- clear: Resets the counter state.
 
-To kickstart a new Python project with this template:
+The last one general stores a key: 
+- limit - a limit of entering people above which a notification messages is published. 
 
-1. **Create Your New Repository**: Use this template to generate a new repository for your project.
-2. **Customize the Template**: Tailor the template files like `requirements.txt`, `.pre-commit-config.yaml`, and GitHub workflow YAMLs to suit your project's needs.
-3. **Develop Your Package**: Begin adding your code into the `src/` or `your_package_name/` directory and corresponding tests in the `tests/` directory.
-4. **Document Your Project**: Update the README and, if necessary, add documentation to the `docs/` directory.
-5. **Continuous Integration**: Leverage the pre-configured GitHub Actions for automated testing and other CI/CD processes.
+Using Redis, the counter status is published so that the project can be easily integrated with external applications subscribing to the published messages.
 
-## 🔧 Utilizing the Template
 
-For Ultralytics team members and contributors:
 
-- Clone the template repository to get started on a new Python project.
-- Update the `README.md` to reflect your project's specifics.
-- Remove or modify any optional components (like `Dockerfile`, `environment.yml`) based on the project's requirements.
+## 🔧 Installation
 
-With this template, Ultralytics aims to foster a culture of excellence and uniformity in Python software development, ensuring that each project is built on a solid foundation of industry standards and organizational best practices.
+The project has been implemented to work on Jetson Nano which by default support Python3.6. Therefore, all commands below are to be typed on the Jetson Nano command prompt.
 
-## 💡 Contribute
+The first step is to create an environment and install all required packages. 
 
-Ultralytics thrives on community collaboration; we immensely value your involvement! We urge you to peruse our [Contributing Guide](https://docs.ultralytics.com/help/contributing/) for detailed insights on how you can participate. Don't forget to share your feedback with us by contributing to our [Survey](https://www.ultralytics.com/survey?utm_source=github&utm_medium=social&utm_campaign=Survey). A heartfelt thank you 🙏 goes out to everyone who has already contributed!
+```
+python3 -m venv p36
+source p36/bin/activate 
+pip3 install -r requirements.txt
+```
 
-<a href="https://github.com/ultralytics/yolov5/graphs/contributors">
-<img width="100%" src="https://github.com/ultralytics/assets/raw/main/im/image-contributors.png" alt="Ultralytics open-source contributors"></a>
+The second step is to install the Redis as described in [the official page](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/install-redis-on-linux/). After the installation process, a Redis keys and values need to be initialized. The Redis settings are explained in the Usage section.
+```
+redis-cli
+hset settings oneLine 1 linePosition 50 clear 0
+hset counter entered 0 left 0
+hset general limit 1000
+```
+
+Next, a connection with a USB camera need to be verified. Unless the camera is listed as video0, it should be updated in the configuration file mentioned in previous section.
+```
+ls /dev/video*
+```
+
+Finally, the model can be launched as a system service so that it starts automatically after each device reboot. The systemctl service points to a project directory therefore, before copying it, the path should be specified in the *./services/thermal_counter.service* file.
+```
+sudo cp ./service/thermal_counter.service /etc/systemd/system
+sudo systemctl daemon-reload
+sudo systemctl enable thermal_counter
+sudo systemctl start thermal_counter.service
+```
 
 ## 📄 License
 
-Ultralytics presents two distinct licensing paths to accommodate a variety of scenarios:
-
-- **AGPL-3.0 License**: This official [OSI-approved](https://opensource.org/license) open-source license is perfectly aligned with the goals of students, enthusiasts, and researchers who believe in the virtues of open collaboration and shared wisdom. Details are available in the [LICENSE](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) document.
-- **Enterprise License**: Tailored for commercial deployment, this license authorizes the unfettered integration of Ultralytics software and AI models within commercial goods and services, without the copyleft stipulations of AGPL-3.0. Should your use case demand an enterprise solution, direct your inquiries to [Ultralytics Licensing](https://www.ultralytics.com/license).
+The repository is released on **AGPL-3.0 License**. This official [OSI-approved](https://opensource.org/license) open-source license is perfectly aligned with the goals of students, enthusiasts, and researchers who believe in the virtues of open collaboration and shared wisdom. Details are available in the [LICENSE](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) document.
 
 ## 📮 Contact
 

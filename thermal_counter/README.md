@@ -16,3 +16,7 @@ The root directory of this project serves as the container for the Python source
 - Ensure that code is well-documented and adheres to Ultralytics coding standards.
 - Introduce new modules or packages as necessary, maintaining a logical and clean structure directly at the root level.
 - All code should be rigorously tested and verified for functionality and performance, ensuring high-quality standards are upheld.
+
+
+
+# LINK TO THE TRAINING DATA
