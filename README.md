@@ -6,11 +6,15 @@
 
 # 🛠 Thermal People Counter
 
-A project created to monitor people entering and leaving specific space. It is designed to be used with a thermal camera mounted on the top of an entrance, therefore it ensures the monitored people privacy. In this project Lepton Thermal Camera has been used (with a minor modification, model would be able to detect people on different infrared cameras as well). The detector itself is an [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) model fine-tuned on a custom dataset. If you wish to get the full access to the dataset, please, [contact us](https://rapidlab.io/contact-us/).
-People detection is followed by tracking originally implemented by Alex Bewley in his repository named [Sort](https://github.com/abewley/sort).
-Whole project has been successfully transfered and launched on with a [Jeston Nano Module](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-nano/product-development/) based edge device.
+A project created to monitor people passing trough a specific entryway or door. It is designed to be used with a thermal camera 
+mounted on the top of an entrance and in this particular project, Lepton Thermal Camera has been used.
 
-As a project build on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) it is licensed under AGPL-3.0.
+The detector itself is an [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) model fine-tuned on a custom dataset. 
+If you wish to get the full access to the dataset, please, [contact us](https://rapidlab.io/contact-us/).
+
+People detection is followed by a tracking model originally implemented by Alex Bewley in his repository [Sort](https://github.com/abewley/sort).
+
+The Thermal People Counter project has been successfully transferred and launched on a [Jeston Nano Module](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-nano/product-development/) based edge device.
 
 [![Template CI](https://github.com/ultralytics/template/actions/workflows/ci.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/ci.yml) [![Ultralytics Actions](https://github.com/ultralytics/template/actions/workflows/format.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/format.yml) <a href="https://discord.com/invite/ultralytics"><img alt="Discord" src="https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue"></a> <a href="https://community.ultralytics.com/"><img alt="Ultralytics Forums" src="https://img.shields.io/discourse/users?server=https%3A%2F%2Fcommunity.ultralytics.com&logo=discourse&label=Forums&color=blue"></a> <a href="https://reddit.com/r/ultralytics"><img alt="Ultralytics Reddit" src="https://img.shields.io/reddit/subreddit-subscribers/ultralytics?style=flat&logo=reddit&logoColor=white&label=Reddit&color=blue"></a>
 
@@ -46,37 +50,49 @@ thermal-people-counter/
 └── README.md
 ```
 ## 🔧 Prerequirements
-The project has been implemented to work on Jetson Nano which is suitable for CUDA optimized computation to perform models inference on GPU. The CUDA Toolkit installation process is not described here and need to be configured before the project installation and usage. Worth mentioning is also that OpenCV with Cuda support is not required here. 
+The project has been implemented to work on Jetson Nano which is suitable for CUDA optimized computation to perform 
+models inference on GPU. The CUDA Toolkit installation process is not described here and need to be configured before 
+the project installation and usage. Worth mentioning is also that OpenCV with Cuda support is not required here. 
 
 Jetson Nano supports by default Python 3.6 and the software was run only with this version. 
 
 
 ## ➕ Usage
 
-The *thermal_counter* subdirectory contains whole software code. In the main file, in the initialization part, the Yolo detector and Sorting models are called as well as the PeopleCounter class responsible for counting detected and tracked humans. The initailization is followed by a loop that grabbs camera frames and performs inference and counter state updates.
+The *thermal_counter* subdirectory contains whole software code. In the main file, the Yolo 
+detector and Sorting models are called as well as the PeopleCounter class responsible for counting detected and tracked 
+humans. The initailization is followed by a loop that extracts camera frames and performs inference and counter state updates.
 
-All **models** are included in the *./thermal_counter/models* directory. If you wish to replace any model, you should update its name also in the **config.json** located in *./thermal_counter* directory.
-Additionally, in the same configuration file, image shape, detector and tracker parameters can be tuned. By default, on grabbed frames, detected people are not marked by any bounding boxes but this can be set by changing the *visualiation/draw* value. Last parameter in the configuration file corresponds to camera device. If only one USB camera is connected, then on Linux OS is should appear as */dev/video0* as it set in the file. 
+All **models** are included in the *./thermal_counter/models* directory. If you wish to replace any model, you should 
+update its name also in the **config.json** located in *./thermal_counter* directory.
+Additionally, in the same configuration file, image shape, detector and tracker parameters can be tuned. By default, 
+on grabbed frames, detected people are not marked by any bounding boxes but this can be set by changing 
+the *visualiation/draw* value. Last parameter in the configuration file corresponding to the camera device. If only one USB 
+camera is connected, then it should appear as */dev/video0*. 
 
-Additionally, there has been set up local Redis where most important settings and counter states are stored. There are three main keys: counter, settings and general. The first one stores:
-- entered: Number of people who entered the space.
-- left: Number of people who left the space.
+Additionally, local Redis has been set up, where most important settings and counter states are stored. There are 
+three main keys: counter, settings and general. The first one stores two main values:
+- entered: Number of people that entered the space.
+- left: Number of people that left the space.
 
 The second one stores settings referring to the counter:
-- oneLine: If set to 1, there is a one horizontal line crossing which increments ether entered of left number. If set to 0, two lines are positioned on the image view and crossing both lines is required to update the state.
+- oneLine: If set to 1, there is a one horizontal line crossing which increments ether entered of left number. If set to 
+0, two lines are positioned on the image view and crossing both lines is required to update the state.
 - linePosition: Position of the horizontal lines (in percentage unit of an image height).
 - clear: Resets the counter state.
 
-The last one general stores a key: 
+The last one, general, stores a key-value: 
 - limit - a limit of entering people above which a notification messages is published. 
 
-Using Redis, the counter status is published so that the project can be easily integrated with external applications subscribing to the published messages.
+Using Redis the counter status is published so that the project can be easily integrated with external applications 
+subscribing to the published messages.
 
 
 
 ## 🔧 Installation
 
-The project has been implemented to work on Jetson Nano which by default support Python3.6. Therefore, all commands below are to be typed on the Jetson Nano command prompt.
+The project has been implemented to work on Jetson Nano which by default supports Python3.6. Therefore, all commands below 
+are to be typed on the device command prompt.
 
 The first step is to create an environment and install all required packages. 
 
@@ -94,12 +110,14 @@ hset counter entered 0 left 0
 hset general limit 1000
 ```
 
-Next, a connection with a USB camera need to be verified. Unless the camera is listed as video0, it should be updated in the configuration file mentioned in previous section.
+Next, a connection with a USB camera need to be verified. Unless the camera is listed as video0, it should be updated in 
+the configuration file mentioned in previous section.
 ```
 ls /dev/video*
 ```
 
-Finally, the model can be launched as a system service so that it starts automatically after each device reboot. The systemctl service points to a project directory therefore, before copying it, the path should be specified in the *./services/thermal_counter.service* file.
+Finally, the model can be launched as a system service so that it starts automatically after each device reboot. 
+The systemctl service points to a project directory therefore, before copying it, the path should be specified in the *./services/thermal_counter.service* file.
 ```
 sudo cp ./service/thermal_counter.service /etc/systemd/system
 sudo systemctl daemon-reload
@@ -109,11 +127,18 @@ sudo systemctl start thermal_counter.service
 
 ## 📄 License
 
-The repository is released on **AGPL-3.0 License**. This official [OSI-approved](https://opensource.org/license) open-source license is perfectly aligned with the goals of students, enthusiasts, and researchers who believe in the virtues of open collaboration and shared wisdom. Details are available in the [LICENSE](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) document.
+As a project built using [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) and [Sort](https://github.com/abewley/sort), the repository is released on **AGPL-3.0 License**. 
+This official [OSI-approved](https://opensource.org/license) open-source license is perfectly aligned with the goals of students, enthusiasts, and researchers who believe in the 
+virtues of open collaboration and shared wisdom. Details are available in the [LICENSE](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) document.
 
-## 📮 Contact
+## 📮 Contact Us
 
-For bugs or feature suggestions pertaining to Ultralytics, please lodge an issue via [GitHub Issues](https://github.com/ultralytics/template/issues). You're also invited to participate in our [Discord](https://discord.com/invite/ultralytics) community to engage in discussions and seek advice!
+For bugs or feature suggestions regarding the project implementation, please lodge an issue via [GitHub Issues](https://github.com/jkrawczyk-apollogic/thermal_people_counter/issues).
+
+## 📮 Contact Ultralytics
+
+For bugs or feature suggestions pertaining to Ultralytics, please lodge an issue via [GitHub Issues](https://github.com/ultralytics/template/issues). 
+You're also invited to participate in our [Discord](https://discord.com/invite/ultralytics) community to engage in discussions and seek advice!
 
 <br>
 <div align="center">
