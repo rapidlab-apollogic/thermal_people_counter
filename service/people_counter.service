@@ -1,5 +1,5 @@
 [Unit]
-Description=NCBIR People Thermal Counter service
+Description=Thermal People Counter service
 After=network.target
 
 [Service]

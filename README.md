@@ -18,6 +18,20 @@ The Thermal People Counter project has been successfully transferred and launche
 
 [![Template CI](https://github.com/ultralytics/template/actions/workflows/ci.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/ci.yml) [![Ultralytics Actions](https://github.com/ultralytics/template/actions/workflows/format.yml/badge.svg)](https://github.com/ultralytics/template/actions/workflows/format.yml) <a href="https://discord.com/invite/ultralytics"><img alt="Discord" src="https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue"></a> <a href="https://community.ultralytics.com/"><img alt="Ultralytics Forums" src="https://img.shields.io/discourse/users?server=https%3A%2F%2Fcommunity.ultralytics.com&logo=discourse&label=Forums&color=blue"></a> <a href="https://reddit.com/r/ultralytics"><img alt="Ultralytics Reddit" src="https://img.shields.io/reddit/subreddit-subscribers/ultralytics?style=flat&logo=reddit&logoColor=white&label=Reddit&color=blue"></a>
 
+## 🇪🇺 Funding
+
+This software is a result of the R&D project *"Universal IoT device for counting people and monitoring body temperature
+in public transport and buildings using Edge AI"* co-financed by
+the European Union from the European Regional Development Fund, as part of a programme of the National Centre for Research
+and Development (NCBR).
+
+Raw measurement data from the sensor comparison study carried out in the project are openly available on the Polish open
+data portal: [dane.gov.pl](https://dane.gov.pl/pl/dataset/4701,wykrywanie-osob-z-pomiarem-temperatury).
+
+> Projekt współfinansowany ze środków Unii Europejskiej w ramach Europejskiego Funduszu Rozwoju Regionalnego,
+> Program Operacyjny Inteligentny Rozwój 2014–2020. Tytuł projektu: „Uniwersalne urządzenie IoT zliczające osoby
+> oraz monitorujące temperaturę ciała w środkach transportu publicznego i budynkach z wykorzystaniem Edge AI”.
+
 ## 🗂 Repository Structure
 
 The repository is meticulously organized to offer intuitive navigation and a clear understanding of the project components:

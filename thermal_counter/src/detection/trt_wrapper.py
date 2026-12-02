@@ -67,7 +67,7 @@ class YoLov5TRT:
         self.cfx.pop()
 
     def infer(self, image_raw):
-        threading.Thread.__init__(self) # ????????
+        threading.Thread.__init__(self)
         # Make self the active context, pushing it on top of the context stack.
         self.cfx.push()
         # Restore
