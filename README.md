@@ -147,7 +147,7 @@ virtues of open collaboration and shared wisdom. Details are available in the [L
 
 ## 📮 Contact Us
 
-For bugs or feature suggestions regarding the project implementation, please lodge an issue via [GitHub Issues](https://github.com/jkrawczyk-apollogic/thermal_people_counter/issues).
+For bugs or feature suggestions regarding the project implementation, please lodge an issue via [GitHub Issues](https://github.com/rapidlab-apollogic/thermal_people_counter/issues).
 
 ## 📮 Contact Ultralytics
 

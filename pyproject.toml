@@ -101,8 +101,8 @@ dev = [
 ]
 
 [project.urls]  # Optional
-"Homepage" = "https://github.com/jkrawczyk-apollogic/thermal_people_counter"
-"Bug Reports" = "https://github.com/jkrawczyk-apollogic/thermal_people_counter/issues"
+"Homepage" = "https://github.com/rapidlab-apollogic/thermal_people_counter"
+"Bug Reports" = "https://github.com/rapidlab-apollogic/thermal_people_counter/issues"
 
 [project.scripts]  # Optional
 example-cli-command = "template.module1:main"  # executes `template.module1.main` when "example-cli-command" is run from CLI
